@@ -34,6 +34,11 @@ const routes = app
           "https://serreche-parapente-backoffice.vercel.app",
           "https://www.stage-de-parapente.fr",
           "https://www.serre-chevalier-parapente.fr",
+          "https://stage-de-parapente.fr",
+          "https://serre-chevalier-parapente.fr",
+          "https://front.serre-chevalier-parapente-working.com",
+          "https://serre-chevalier-parapente-working.com",
+          "https://scp-backoffice.vercel.app"
         ].includes(origin ?? "")
           ? origin
           : "";
