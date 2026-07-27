@@ -16,7 +16,21 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, CalendarIcon } from "@/lib/icons";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PlusIcon,
+  CalendarIcon,
+  TagIcon,
+  UsersIcon,
+  XIcon,
+} from "@/lib/icons";
 import {
   format,
   startOfWeek,
@@ -34,7 +48,7 @@ import {
   addMinutes,
 } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Bapteme, User, BaptemeBooking } from "@prisma/client";
+import { Bapteme, BaptemeCategory, User, BaptemeBooking } from "@prisma/client";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -57,6 +71,65 @@ interface BaptemeCalendarProps {
 
 type CalendarView = "week" | "month" | "day";
 
+// Assign each bapteme of a day to a column so overlapping baptemes are
+// displayed side by side instead of stacked (Google Calendar style).
+// Returns for each bapteme id its column index and the total number of
+// columns in its overlap group.
+const computeOverlapLayout = (
+  dayBaptemes: Bapteme[]
+): Map<string, { column: number; totalColumns: number }> => {
+  const events = [...dayBaptemes].sort((a, b) => {
+    const timeA = new Date(a.date).getTime();
+    const timeB = new Date(b.date).getTime();
+    if (timeA === timeB) {
+      return a.id.localeCompare(b.id); // Consistent ordering for same time
+    }
+    return timeA - timeB;
+  });
+
+  const layout = new Map<string, { column: number; totalColumns: number }>();
+
+  // End time of the last bapteme placed in each column of the current group
+  let columnEnds: number[] = [];
+  let groupIds: string[] = [];
+
+  const closeGroup = () => {
+    const totalColumns = columnEnds.length;
+    groupIds.forEach((id) => {
+      layout.get(id)!.totalColumns = totalColumns;
+    });
+    columnEnds = [];
+    groupIds = [];
+  };
+
+  events.forEach((event) => {
+    const start = new Date(event.date).getTime();
+    const end = addMinutes(new Date(event.date), event.duration).getTime();
+
+    // A new group starts when this bapteme begins after every bapteme
+    // of the current group has ended
+    if (columnEnds.length > 0 && start >= Math.max(...columnEnds)) {
+      closeGroup();
+    }
+
+    // Reuse the first column whose previous bapteme has already ended
+    let column = columnEnds.findIndex((columnEnd) => columnEnd <= start);
+    if (column === -1) {
+      column = columnEnds.length;
+      columnEnds.push(end);
+    } else {
+      columnEnds[column] = end;
+    }
+
+    layout.set(event.id, { column, totalColumns: 1 });
+    groupIds.push(event.id);
+  });
+
+  closeGroup();
+
+  return layout;
+};
+
 export function CalendarScheduleBaptemes({
   baptemes,
   onBaptemeClick,
@@ -68,6 +141,9 @@ export function CalendarScheduleBaptemes({
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState<CalendarView>("week");
   const [selectedDayDate, setSelectedDayDate] = useState<Date>(new Date());
+  // Front-side filters (no API call, applied on the already loaded data)
+  const [moniteurFilter, setMoniteurFilter] = useState<string[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState<BaptemeCategory[]>([]);
 
   const goToToday = () => {
     setCurrentDate(new Date());
@@ -119,8 +195,62 @@ export function CalendarScheduleBaptemes({
   const { start, end } = getDateRange();
   const days = eachDayOfInterval({ start, end });
 
+  // Unique moniteurs across all loaded baptemes (options for the filter)
+  const moniteurOptions = (() => {
+    const map = new Map<string, { id: string; name: string }>();
+    baptemes.forEach((bapteme) => {
+      bapteme.moniteurs?.forEach((m: any) => {
+        if (m.moniteur && !map.has(m.moniteur.id)) {
+          map.set(m.moniteur.id, { id: m.moniteur.id, name: m.moniteur.name });
+        }
+      });
+    });
+    return Array.from(map.values()).sort((a, b) =>
+      a.name.localeCompare(b.name)
+    );
+  })();
+
+  // Apply front-side filters (empty selection = no filter)
+  const filteredBaptemes = baptemes.filter((bapteme) => {
+    if (moniteurFilter.length > 0) {
+      const hasMoniteur = bapteme.moniteurs?.some((m: any) =>
+        moniteurFilter.includes(m.moniteur?.id)
+      );
+      if (!hasMoniteur) return false;
+    }
+    if (categoryFilter.length > 0) {
+      const hasCategory = (bapteme.categories || []).some(
+        (category: BaptemeCategory) => categoryFilter.includes(category)
+      );
+      if (!hasCategory) return false;
+    }
+    return true;
+  });
+
+  const toggleMoniteurFilter = (id: string) => {
+    setMoniteurFilter((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const toggleCategoryFilter = (category: BaptemeCategory) => {
+    setCategoryFilter((prev) =>
+      prev.includes(category)
+        ? prev.filter((x) => x !== category)
+        : [...prev, category]
+    );
+  };
+
+  const hasActiveFilters =
+    moniteurFilter.length > 0 || categoryFilter.length > 0;
+
+  const resetFilters = () => {
+    setMoniteurFilter([]);
+    setCategoryFilter([]);
+  };
+
   const getBaptemesForDay = (date: Date) => {
-    return baptemes.filter((bapteme) =>
+    return filteredBaptemes.filter((bapteme) =>
       isSameDay(new Date(bapteme.date), date)
     );
   };
@@ -250,24 +380,12 @@ export function CalendarScheduleBaptemes({
     const hours = Array.from({ length: 24 }, (_, i) => i);
     const HOUR_HEIGHT = 60; // Height of each hour slot in pixels
 
-    // Function to check if two baptemes overlap
-    const baptemesOverlap = (bapteme1: Bapteme, bapteme2: Bapteme) => {
-      const start1 = new Date(bapteme1.date);
-      const end1 = addMinutes(start1, bapteme1.duration);
-      const start2 = new Date(bapteme2.date);
-      const end2 = addMinutes(start2, bapteme2.duration);
-
-      return start1 < end2 && start2 < end1;
-    };
-
-    // Calculate position, height, z-index and horizontal offset for each bapteme
+    // Calculate position, height and column placement for each bapteme
     const getBaptemeStyle = (
       bapteme: Bapteme,
-      dayBaptemes: Bapteme[],
-      baptemeIndex: number
+      layout: Map<string, { column: number; totalColumns: number }>
     ) => {
       const baptemeStart = new Date(bapteme.date);
-      const baptemeEnd = addMinutes(baptemeStart, bapteme.duration);
 
       const startHour = baptemeStart.getHours();
       const startMinutes = baptemeStart.getMinutes();
@@ -277,75 +395,24 @@ export function CalendarScheduleBaptemes({
         startHour * HOUR_HEIGHT + (startMinutes * HOUR_HEIGHT) / 60;
       const height = durationInHours * HOUR_HEIGHT;
 
-      // Calculate z-index: use lower values to avoid dialog issues
-      // Earlier baptemes have lower z-index (appear behind)
-      const timeValue =
-        baptemeStart.getHours() * 60 + baptemeStart.getMinutes();
-      const zIndex = 1 + Math.floor(timeValue / 60); // 1-24 range
+      // Overlapping baptemes share the width side by side, so every
+      // bapteme stays fully visible and clickable
+      const { column, totalColumns } = layout.get(bapteme.id) ?? {
+        column: 0,
+        totalColumns: 1,
+      };
 
-      // Calculate horizontal offset and width for overlapping baptemes
-      let leftOffset = 4; // Default left margin
-      let widthPercentage = 85; // Base width (85% to leave space for clicking)
-
-      // Find overlapping baptemes (including those with same start time)
-      const overlappingBaptemes = dayBaptemes.filter(
-        (other) => other.id !== bapteme.id && baptemesOverlap(bapteme, other)
-      );
-
-      // Sort overlapping baptemes by start time, then by ID for consistency
-      const sortedOverlapping = overlappingBaptemes.sort((a, b) => {
-        const timeA = new Date(a.date).getTime();
-        const timeB = new Date(b.date).getTime();
-        if (timeA === timeB) {
-          return a.id.localeCompare(b.id); // Consistent ordering for same time
-        }
-        return timeA - timeB;
-      });
-
-      // Find how many baptemes start before or at the same time as this one
-      const baptemesBeforeOrSame = sortedOverlapping.filter((other) => {
-        const otherTime = new Date(other.date).getTime();
-        const currentTime = baptemeStart.getTime();
-        return (
-          otherTime < currentTime ||
-          (otherTime === currentTime && other.id < bapteme.id)
-        );
-      });
-
-      // Calculate offset and width based on position in the stack (up to 5 levels)
-      const stackPosition = baptemesBeforeOrSame.length;
-      const maxLevels = 5;
-
-      if (stackPosition > 0) {
-        // Each level: 12% offset to the right, 8% reduction in width
-        const offsetPerLevel = 12; // 12% offset per level
-        const widthReductionPerLevel = 8; // 8% width reduction per level
-
-        const actualLevel = Math.min(stackPosition, maxLevels);
-        const totalOffset = actualLevel * offsetPerLevel;
-        const totalWidthReduction = actualLevel * widthReductionPerLevel;
-
-        // Calculate left offset (convert percentage to approximate pixels)
-        leftOffset = 4 + totalOffset * 0.01 * 100;
-
-        // Calculate width: base width minus reduction, ensuring it stays within 85% boundary
-        widthPercentage = Math.max(25, 85 - totalWidthReduction); // Minimum 25% width
-
-        // Ensure the right edge doesn't exceed 85% of the container
-        const rightEdgePercentage = totalOffset + widthPercentage;
-        if (rightEdgePercentage > 85) {
-          widthPercentage = 85 - totalOffset;
-          widthPercentage = Math.max(15, widthPercentage); // Minimum 15% width
-        }
-      }
+      // Keep ~8% free on the right so the underlying hour cell stays clickable
+      const usableWidth = 92;
+      const columnWidth = usableWidth / totalColumns;
 
       return {
         position: "absolute" as const,
         top: `${topOffset}px`,
         height: `${height}px`,
-        left: `${leftOffset}px`,
-        width: `${widthPercentage}%`,
-        zIndex: zIndex,
+        left: `calc(${column * columnWidth}% + 2px)`,
+        width: `calc(${columnWidth}% - 4px)`,
+        zIndex: 5,
         ...getBaptemeBackgroundStyle(bapteme),
       };
     };
@@ -428,14 +495,12 @@ export function CalendarScheduleBaptemes({
                             {hour === 0 &&
                               (() => {
                                 const dayBaptemes = getBaptemesForDay(day);
-                                return dayBaptemes.map((bapteme, index) => (
+                                const dayLayout =
+                                  computeOverlapLayout(dayBaptemes);
+                                return dayBaptemes.map((bapteme) => (
                                   <div
                                     key={bapteme.id}
-                                    style={getBaptemeStyle(
-                                      bapteme,
-                                      dayBaptemes,
-                                      index
-                                    )}
+                                    style={getBaptemeStyle(bapteme, dayLayout)}
                                     className={`rounded-md p-1.5 text-xs cursor-pointer hover:opacity-90 shadow-md border transition-all overflow-hidden relative ${
                                       bapteme.categories &&
                                       bapteme.categories.length > 1
@@ -624,6 +689,7 @@ export function CalendarScheduleBaptemes({
     const hours = Array.from({ length: 24 }, (_, i) => i);
     const HOUR_HEIGHT = 50; // Hauteur réduite pour tenir dans l'écran (24h * 50px = 1200px)
     const dayBaptemes = getBaptemesForDay(selectedDayDate);
+    const dayLayout = computeOverlapLayout(dayBaptemes);
 
     // Extraire tous les moniteurs uniques de la journée avec leurs horaires et avatars
     const monitorsSchedule = new Map<
@@ -708,7 +774,7 @@ export function CalendarScheduleBaptemes({
                         >
                           {/* Render baptemes at hour 0 */}
                           {hour === 0 &&
-                            dayBaptemes.map((bapteme, index) => {
+                            dayBaptemes.map((bapteme) => {
                               const baptemeStart = new Date(bapteme.date);
                               const startHour = baptemeStart.getHours();
                               const startMinutes = baptemeStart.getMinutes();
@@ -719,6 +785,12 @@ export function CalendarScheduleBaptemes({
                                 (startMinutes * HOUR_HEIGHT) / 60;
                               const height = durationInHours * HOUR_HEIGHT;
 
+                              // Overlapping baptemes share the width side by side
+                              const { column, totalColumns } = dayLayout.get(
+                                bapteme.id
+                              ) ?? { column: 0, totalColumns: 1 };
+                              const columnWidth = 100 / totalColumns;
+
                               return (
                                 <div
                                   key={bapteme.id}
@@ -726,9 +798,11 @@ export function CalendarScheduleBaptemes({
                                     position: "absolute",
                                     top: `${topOffset}px`,
                                     height: `${height}px`,
-                                    left: "4px",
-                                    right: "4px",
-                                    zIndex: 1 + startHour,
+                                    left: `calc(${
+                                      column * columnWidth
+                                    }% + 4px)`,
+                                    width: `calc(${columnWidth}% - 8px)`,
+                                    zIndex: 5,
                                     ...getBaptemeBackgroundStyle(bapteme),
                                   }}
                                   className={`rounded-md p-1.5 text-xs cursor-pointer hover:opacity-90 shadow-md border transition-all overflow-hidden relative ${
@@ -1072,6 +1146,88 @@ export function CalendarScheduleBaptemes({
         </div>
 
         <div className="flex items-center space-x-2 sm:space-x-4 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+          {/* Filter by moniteur */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="flex-shrink-0">
+                <UsersIcon className="h-4 w-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Moniteurs</span>
+                {moniteurFilter.length > 0 && (
+                  <Badge
+                    variant="secondary"
+                    className="ml-1 sm:ml-2 px-1.5 py-0"
+                  >
+                    {moniteurFilter.length}
+                  </Badge>
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {moniteurOptions.length === 0 ? (
+                <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                  Aucun moniteur
+                </div>
+              ) : (
+                moniteurOptions.map((moniteur) => (
+                  <DropdownMenuCheckboxItem
+                    key={moniteur.id}
+                    checked={moniteurFilter.includes(moniteur.id)}
+                    onCheckedChange={() => toggleMoniteurFilter(moniteur.id)}
+                  >
+                    {moniteur.name}
+                  </DropdownMenuCheckboxItem>
+                ))
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Filter by category (type de biplace) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="flex-shrink-0">
+                <TagIcon className="h-4 w-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Types</span>
+                {categoryFilter.length > 0 && (
+                  <Badge
+                    variant="secondary"
+                    className="ml-1 sm:ml-2 px-1.5 py-0"
+                  >
+                    {categoryFilter.length}
+                  </Badge>
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {Object.values(BaptemeCategory).map((category) => (
+                <DropdownMenuCheckboxItem
+                  key={category}
+                  checked={categoryFilter.includes(category)}
+                  onCheckedChange={() => toggleCategoryFilter(category)}
+                >
+                  <span
+                    className="w-2 h-2 rounded-full mr-2 flex-shrink-0"
+                    style={{
+                      backgroundColor: getCategoryColorLight(category),
+                    }}
+                  />
+                  {formatCategoryName(category)}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={resetFilters}
+              className="flex-shrink-0 text-muted-foreground"
+            >
+              <XIcon className="h-4 w-4 mr-1" />
+              <span className="hidden sm:inline">Réinitialiser</span>
+            </Button>
+          )}
+
           <Select
             value={view}
             onValueChange={(value: CalendarView) => setView(value)}
