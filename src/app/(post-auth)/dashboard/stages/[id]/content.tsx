@@ -33,12 +33,16 @@ const stageTypeLabels = {
   PROGRESSION: "Progression",
   AUTONOMIE: "Autonomie",
   DOUBLE: "Double",
+  RANDOVOL: "Randovol",
+  CROSS: "Cross",
 };
 
 const bookingTypeLabels = {
   INITIATION: "Initiation",
   PROGRESSION: "Progression",
   AUTONOMIE: "Autonomie",
+  RANDOVOL: "Randovol",
+  CROSS: "Cross",
 };
 
 export default function StageDetails({ id }: { id: string }) {

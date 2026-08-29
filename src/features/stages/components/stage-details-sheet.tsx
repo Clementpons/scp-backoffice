@@ -60,6 +60,8 @@ const TYPE_CONFIG: Record<string, { hex: string; label: string; badgeCls: string
   PROGRESSION: { hex: "#3b82f6", label: "Progression", badgeCls: "bg-blue-100 text-blue-800 border-blue-200" },
   AUTONOMIE:   { hex: "#1e40af", label: "Autonomie",   badgeCls: "bg-blue-100 text-blue-900 border-blue-300" },
   DOUBLE:      { hex: "#8b5cf6", label: "Double",      badgeCls: "bg-violet-100 text-violet-800 border-violet-200" },
+  RANDOVOL:    { hex: "#10b981", label: "Randovol",    badgeCls: "bg-green-100 text-green-800 border-green-200" },
+  CROSS:       { hex: "#f97316", label: "Cross",       badgeCls: "bg-orange-100 text-orange-800 border-orange-200" },
 };
 
 // ─── Composant ────────────────────────────────────────────────────────────────

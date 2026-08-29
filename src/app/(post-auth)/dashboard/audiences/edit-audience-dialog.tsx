@@ -51,6 +51,8 @@ const STAGE_TYPES = [
   { value: "INITIATION", label: "Stage Initiation" },
   { value: "PROGRESSION", label: "Stage Progression" },
   { value: "AUTONOMIE", label: "Stage Autonomie" },
+  { value: "RANDOVOL", label: "Stage Randovol" },
+  { value: "CROSS", label: "Stage Cross" },
 ];
 
 const BAPTEME_CATEGORIES = [

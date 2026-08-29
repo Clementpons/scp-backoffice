@@ -11,7 +11,7 @@ const AudienceRuleSchema = z.object({
     "CLIENT_NO_ORDER",
     "STAGIAIRE_NO_BOOKING",
   ]),
-  stageType: z.enum(["INITIATION", "PROGRESSION", "AUTONOMIE"]).optional(),
+  stageType: z.enum(["INITIATION", "PROGRESSION", "AUTONOMIE", "RANDOVOL", "CROSS"]).optional(),
   baptemeCategory: z
     .enum(["AVENTURE", "DUREE", "LONGUE_DUREE", "ENFANT", "HIVER"])
     .optional(),

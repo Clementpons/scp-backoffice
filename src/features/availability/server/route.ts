@@ -202,7 +202,7 @@ const app = new Hono()
       const type = c.req.query("type") as 'stage' | 'bapteme' | undefined;
       const yearStr = c.req.query("year");
       const category = c.req.query("category");
-      const stageType = c.req.query("stageType") as 'INITIATION' | 'PROGRESSION' | 'AUTONOMIE' | undefined;
+      const stageType = c.req.query("stageType") as 'INITIATION' | 'PROGRESSION' | 'AUTONOMIE' | 'RANDOVOL' | 'CROSS' | undefined;
 
       if (!type || (type !== 'stage' && type !== 'bapteme')) {
         return c.json({ success: false, message: "Paramètre 'type' invalide (stage|bapteme)", data: null }, 400);
@@ -244,7 +244,7 @@ const app = new Hono()
     try {
       const type = c.req.query("type") as 'stage' | 'bapteme' | undefined;
       const category = c.req.query("category");
-      const stageType = c.req.query("stageType") as 'INITIATION' | 'PROGRESSION' | 'AUTONOMIE' | undefined;
+      const stageType = c.req.query("stageType") as 'INITIATION' | 'PROGRESSION' | 'AUTONOMIE' | 'RANDOVOL' | 'CROSS' | undefined;
 
       if (!type || (type !== 'stage' && type !== 'bapteme')) {
         return c.json({ success: false, message: "Paramètre 'type' invalide (stage|bapteme)", data: null }, 400);

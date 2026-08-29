@@ -71,7 +71,7 @@ export function ReservationsList() {
   const [adminForm, setAdminForm] = useState({
     customerId: "",
     stageId: "",
-    type: "INITIATION" as "INITIATION" | "PROGRESSION" | "AUTONOMIE",
+    type: "INITIATION" as "INITIATION" | "PROGRESSION" | "AUTONOMIE" | "RANDOVOL" | "CROSS",
   });
   const createAdminReservation = useCreateReservationStageByAdmin();
   const { data: stagesData } = useGetAllStages();
@@ -176,6 +176,8 @@ export function ReservationsList() {
       INITIATION: "Initiation",
       PROGRESSION: "Progression",
       AUTONOMIE: "Autonomie",
+      RANDOVOL: "Randovol",
+      CROSS: "Cross",
     };
     return labels[category] || category;
   };
@@ -288,6 +290,8 @@ export function ReservationsList() {
                       <SelectItem value="INITIATION">Initiation</SelectItem>
                       <SelectItem value="PROGRESSION">Progression</SelectItem>
                       <SelectItem value="AUTONOMIE">Autonomie</SelectItem>
+                      <SelectItem value="RANDOVOL">Randovol</SelectItem>
+                      <SelectItem value="CROSS">Cross</SelectItem>
                     </>
                   )}
                   {type !== "STAGE" && (
@@ -654,7 +658,7 @@ export function ReservationsList() {
                 onValueChange={(v) =>
                   setAdminForm((f) => ({
                     ...f,
-                    type: v as "INITIATION" | "PROGRESSION" | "AUTONOMIE",
+                    type: v as "INITIATION" | "PROGRESSION" | "AUTONOMIE" | "RANDOVOL" | "CROSS",
                   }))
                 }
               >
@@ -665,6 +669,8 @@ export function ReservationsList() {
                   <SelectItem value="INITIATION">Initiation</SelectItem>
                   <SelectItem value="PROGRESSION">Progression</SelectItem>
                   <SelectItem value="AUTONOMIE">Autonomie</SelectItem>
+                  <SelectItem value="RANDOVOL">Randovol</SelectItem>
+                  <SelectItem value="CROSS">Cross</SelectItem>
                 </SelectContent>
               </Select>
             </div>

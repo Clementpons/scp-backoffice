@@ -63,6 +63,9 @@ export function StageAddForm({
         return 14; // 2 semaines
       case StageType.INITIATION:
       case StageType.PROGRESSION:
+      case StageType.RANDOVOL:
+      case StageType.CROSS:
+        return 7; // 1 semaine
       case StageType.DOUBLE:
       default:
         return 7; // 1 semaine
@@ -78,6 +81,10 @@ export function StageAddForm({
           case StageType.AUTONOMIE:
             return 1200.0;
           case StageType.PROGRESSION:
+            return 680.0;
+          case StageType.RANDOVOL:
+            return 680.0;
+          case StageType.CROSS:
             return 680.0;
           case StageType.DOUBLE:
           case StageType.INITIATION:
@@ -225,6 +232,12 @@ export function StageAddForm({
             </SelectItem>
             <SelectItem value={StageType.DOUBLE}>
               Double - Initiation/Progression (7 jours)
+            </SelectItem>
+            <SelectItem value={StageType.RANDOVOL}>
+              Randovol (7 jours)
+            </SelectItem>
+            <SelectItem value={StageType.CROSS}>
+              Cross (7 jours)
             </SelectItem>
           </SelectContent>
         </Select>

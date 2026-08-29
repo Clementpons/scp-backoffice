@@ -185,6 +185,8 @@ export function StageEditForm({
                     <SelectItem value={StageType.PROGRESSION}>Progression (7 jours)</SelectItem>
                     <SelectItem value={StageType.AUTONOMIE}>Autonomie (14 jours)</SelectItem>
                     <SelectItem value={StageType.DOUBLE}>Double - Initiation/Progression (7 jours)</SelectItem>
+                    <SelectItem value={StageType.RANDOVOL}>Randovol (7 jours)</SelectItem>
+                    <SelectItem value={StageType.CROSS}>Cross (7 jours)</SelectItem>
                   </SelectContent>
                 </Select>
               </FormControl>

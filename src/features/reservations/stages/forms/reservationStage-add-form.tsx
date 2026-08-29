@@ -130,6 +130,14 @@ export default function ReservationStageAddForm() {
                     value: StageBookingType.PROGRESSION,
                     label: "Progression",
                   },
+                  {
+                    value: StageBookingType.RANDOVOL,
+                    label: "Randovol",
+                  },
+                  {
+                    value: StageBookingType.CROSS,
+                    label: "Cross",
+                  },
                 ]}
                 value={field.value}
                 onValueChange={field.onChange}

@@ -54,6 +54,8 @@ const stageTypeLabels = {
   PROGRESSION: "Progression",
   AUTONOMIE: "Autonomie",
   DOUBLE: "Double",
+  RANDOVOL: "Randovol",
+  CROSS: "Cross",
 };
 
 const baptemeCategoryLabels = {

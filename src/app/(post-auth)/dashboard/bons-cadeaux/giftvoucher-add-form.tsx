@@ -18,6 +18,8 @@ const STAGE_CATEGORIES = [
   { value: "INITIATION", label: "Initiation" },
   { value: "PROGRESSION", label: "Progression" },
   { value: "AUTONOMIE", label: "Autonomie" },
+  { value: "RANDOVOL", label: "Randovol" },
+  { value: "CROSS", label: "Cross" },
 ];
 
 const BAPTEME_CATEGORIES = [

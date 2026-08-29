@@ -73,6 +73,8 @@ async function main() {
       { stageType: "INITIATION", price: 680 },
       { stageType: "PROGRESSION", price: 680 },
       { stageType: "AUTONOMIE", price: 1200 },
+      { stageType: "RANDOVOL", price: 730 },
+      { stageType: "CROSS", price: 730 },
     ],
   });
 

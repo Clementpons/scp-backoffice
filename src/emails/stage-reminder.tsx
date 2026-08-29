@@ -42,6 +42,10 @@ const stageTypeLabel = (type: string) => {
       return "Stage Progression";
     case "AUTONOMIE":
       return "Stage Autonomie";
+    case "RANDOVOL":
+      return "Stage Randovol";
+    case "CROSS":
+      return "Stage Cross";
     default:
       return `Stage ${type}`;
   }

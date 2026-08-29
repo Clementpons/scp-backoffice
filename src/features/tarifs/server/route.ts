@@ -25,6 +25,16 @@ const MinPriceQuerySchema = z.object({
   subType: z.string().optional(),
 });
 
+// Durées standard par type de stage : seuls les stages de cette durée
+// sont pris en compte pour le calcul du prix minimum affiché
+const STANDARD_STAGE_DURATIONS: Partial<Record<StageType, number>> = {
+  [StageType.INITIATION]: 7,
+  [StageType.PROGRESSION]: 7,
+  [StageType.RANDOVOL]: 7,
+  [StageType.CROSS]: 7,
+  [StageType.AUTONOMIE]: 14,
+};
+
 // Cached Data Fetchers
 const getMinStagePrice = unstable_cache(
   async (stageType?: StageType) => {
@@ -37,6 +47,16 @@ const getMinStagePrice = unstable_cache(
 
     if (stageType) {
       where.type = stageType;
+      const standardDuration = STANDARD_STAGE_DURATIONS[stageType];
+      if (standardDuration !== undefined) {
+        where.duration = standardDuration;
+      }
+    } else {
+      // Sans type : le minimum toutes catégories confondues ne considère
+      // que les stages à durée standard
+      where.OR = Object.entries(STANDARD_STAGE_DURATIONS).map(
+        ([type, duration]) => ({ type: type as StageType, duration }),
+      );
     }
 
     const minPriceStage = await prisma.stage.findFirst({
@@ -47,7 +67,8 @@ const getMinStagePrice = unstable_cache(
 
     return minPriceStage?.price ?? null;
   },
-  ["get-min-stage-price"],
+  // v2 : clé changée pour repartir d'un cache vide au déploiement du filtre durée
+  ["get-min-stage-price-v3"],
   {
     tags: [CACHE_TAGS.STAGES],
     revalidate: 86400, // 24h

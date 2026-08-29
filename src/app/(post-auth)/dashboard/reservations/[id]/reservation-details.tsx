@@ -107,6 +107,8 @@ export function ReservationDetails({ id }: ReservationDetailsProps) {
       INITIATION: "Initiation",
       PROGRESSION: "Progression",
       AUTONOMIE: "Autonomie",
+      RANDOVOL: "Randovol",
+      CROSS: "Cross",
     };
     return labels[category] || category;
   };

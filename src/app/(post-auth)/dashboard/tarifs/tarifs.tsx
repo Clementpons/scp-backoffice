@@ -26,12 +26,16 @@ const STAGE_TYPE_LABELS: Record<StageType, string> = {
   INITIATION: "Initiation",
   PROGRESSION: "Progression",
   AUTONOMIE: "Autonomie",
+  RANDOVOL: "Randovol",
+  CROSS: "Cross",
   DOUBLE: "Double",
 };
 
 const STAGE_TYPE_DESCRIPTIONS: Record<StageType, string> = {
   INITIATION: "Prix de base pour les stages initiation",
   PROGRESSION: "Prix de base pour les stages progression",
+  RANDOVOL: "Prix de base pour les stages randovol",
+  CROSS: "Prix de base pour les stages cross",
   AUTONOMIE: "Prix de base pour les stages autonomie",
   DOUBLE: "",
 };

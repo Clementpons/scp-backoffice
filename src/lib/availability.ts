@@ -325,7 +325,7 @@ export class AvailabilityService {
   static async getAvailablePeriodsWithCounts(
     type: 'stage' | 'bapteme',
     category?: string,
-    stageType?: 'INITIATION' | 'PROGRESSION' | 'AUTONOMIE'
+    stageType?: 'INITIATION' | 'PROGRESSION' | 'AUTONOMIE' | 'RANDOVOL' | 'CROSS'
   ): Promise<{
     years: { year: number; count: number }[];
     monthsByYear: Record<number, { month: number; count: number }[]>;
@@ -451,7 +451,7 @@ export class AvailabilityService {
     type: 'stage' | 'bapteme',
     year: number,
     category?: string,
-    stageType?: 'INITIATION' | 'PROGRESSION' | 'AUTONOMIE'
+    stageType?: 'INITIATION' | 'PROGRESSION' | 'AUTONOMIE' | 'RANDOVOL' | 'CROSS'
   ): Promise<number[]> {
     const periods = await this.getAvailablePeriodsWithCounts(type, category, stageType);
     return periods.monthsByYear[year]?.map(m => m.month) || [];

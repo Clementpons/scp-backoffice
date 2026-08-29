@@ -216,7 +216,7 @@
               <tr><td><code>places</code></td><td>number</td><td class="required">✓</td><td>Nombre de places</td></tr>
               <tr><td><code>price</code></td><td>number</td><td class="required">✓</td><td>Prix total</td></tr>
               <tr><td><code>acomptePrice</code></td><td>number</td><td class="required">✓</td><td>Montant de l'acompte</td></tr>
-              <tr><td><code>type</code></td><td>StageType</td><td class="required">✓</td><td>INITIATION | PROGRESSION | AUTONOMIE</td></tr>
+              <tr><td><code>type</code></td><td>StageType</td><td class="required">✓</td><td>INITIATION | PROGRESSION | AUTONOMIE | RANDOVOL | CROSS</td></tr>
               <tr><td><code>moniteurIds</code></td><td>string[]</td><td class="required">✓</td><td>IDs des moniteurs assignés</td></tr>
             </table>
           </div>
@@ -671,7 +671,7 @@
         <div class="route-body">
           <div class="detail-block">
             <h4>Query params</h4>
-            <pre>?type=stage|bapteme &amp;year=2026 [&amp;category=AVENTURE] [&amp;stageType=INITIATION|PROGRESSION|AUTONOMIE]</pre>
+            <pre>?type=stage|bapteme &amp;year=2026 [&amp;category=AVENTURE] [&amp;stageType=INITIATION|PROGRESSION|AUTONOMIE|RANDOVOL|CROSS]</pre>
           </div>
         </div>
       </details>
@@ -690,7 +690,7 @@
         <div class="route-body">
           <div class="detail-block">
             <h4>Query params</h4>
-            <pre>?type=stage|bapteme [&amp;category=AVENTURE] [&amp;stageType=INITIATION|PROGRESSION|AUTONOMIE]</pre>
+            <pre>?type=stage|bapteme [&amp;category=AVENTURE] [&amp;stageType=INITIATION|PROGRESSION|AUTONOMIE|RANDOVOL|CROSS]</pre>
             <h4 style="margin-top:12px">Réponse 200</h4>
             <pre>{ success: true, data: { years: [{year, count}], monthsByYear: { 2026: [{month, count}] } } }</pre>
           </div>

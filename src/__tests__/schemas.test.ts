@@ -323,6 +323,18 @@ describe("CreateByAdminReservationStageSchema", () => {
     ).toBeTruthy();
   });
 
+  it("accepts RANDOVOL type", () => {
+    expect(
+      CreateByAdminReservationStageSchema.parse({ ...valid, type: "RANDOVOL" })
+    ).toBeTruthy();
+  });
+
+  it("accepts CROSS type", () => {
+    expect(
+      CreateByAdminReservationStageSchema.parse({ ...valid, type: "CROSS" })
+    ).toBeTruthy();
+  });
+
   it("rejects empty customerId", () => {
     expect(() =>
       CreateByAdminReservationStageSchema.parse({ ...valid, customerId: "" })

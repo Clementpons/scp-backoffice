@@ -48,6 +48,8 @@ const TYPE_CONFIG: Record<
   PROGRESSION: { hex: "#3b82f6", label: "Stage de progression", shortLabel: "Progression" },
   AUTONOMIE: { hex: "#1e40af", label: "Stage d'autonomie", shortLabel: "Autonomie" },
   DOUBLE: { hex: "#8b5cf6", label: "Stage double", shortLabel: "Double" },
+  RANDOVOL: { hex: "#10b981", label: "Stage Randovol", shortLabel: "Randovol" },
+  CROSS: { hex: "#f97316", label: "Stage Cross", shortLabel: "Cross" },
 };
 
 const DAY_NAMES = ["Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim."];
@@ -193,6 +195,8 @@ const TYPE_BG: Record<string, string> = {
   PROGRESSION: "bg-green-100 dark:bg-green-950 border-green-200 dark:border-green-800 text-green-900 dark:text-green-100",
   AUTONOMIE:   "bg-purple-100 dark:bg-purple-950 border-purple-200 dark:border-purple-800 text-purple-900 dark:text-purple-100",
   DOUBLE:      "bg-orange-100 dark:bg-orange-950 border-orange-200 dark:border-orange-800 text-orange-900 dark:text-orange-100",
+  RANDOVOL:    "bg-teal-100 dark:bg-teal-950 border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-100",
+  CROSS:       "bg-amber-100 dark:bg-amber-950 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-100",
 };
 
 const TYPE_RING: Record<string, string> = {
@@ -200,6 +204,8 @@ const TYPE_RING: Record<string, string> = {
   PROGRESSION: "ring-green-400",
   AUTONOMIE:   "ring-purple-400",
   DOUBLE:      "ring-orange-400",
+  RANDOVOL:    "ring-teal-400",
+  CROSS:       "ring-amber-400",
 };
 
 interface StageCardProps {
